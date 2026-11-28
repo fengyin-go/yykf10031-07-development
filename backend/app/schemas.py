@@ -29,3 +29,18 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+
+
+class AttendanceEntryPayload(BaseModel):
+    student_id: int | None = None
+    student_name: str = ""
+    attended: bool = False
+
+
+class BatchAttendancePayload(BaseModel):
+    entries: list[AttendanceEntryPayload] = Field(default_factory=list)
+    client_token: str | None = None
+
+
+class ConfirmTransferPayload(BaseModel):
+    target_teacher: str | None = None

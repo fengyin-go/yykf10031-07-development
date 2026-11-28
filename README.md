@@ -79,3 +79,21 @@ npm run dev
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
 
+## 批量学员签到
+
+传习活动审核只能按主讲教师粗粒度追加学员进度，实际出席由批量签到单独入账
+（`backend/app/services/attendance.py`，进程内签到台账）：
+
+- `POST /api/teaching_activity/{id}/attendance`：老师整批提交签到，逐人校验
+  参训资格（师生关系、班籍状态）并返回逐人回执；只有资格通过且实际出席者
+  才形成有效课次，写入青年培养档案的「有效课次」。
+- 断线重复提交按 `client_token`（缺省时按同活动+同名单报文指纹）幂等受理，
+  回执始终关联第一次受理编号（`QD-日期-序号`，逐人回执加 `-R序号`）。
+- `GET /api/teaching_activity/{id}/attendance`：活动工作台的学员出席列表。
+- `POST /api/attendance/{sheet_no}/supplement`：换班确认后在原签到单为个别
+  学员补记，不重录其他人；同活动补记不重复计次。
+- `POST /api/young_talent/{id}/confirm-transfer`：保护单位确认换班，恢复在班。
+- `GET /api/young_talent/{id}/attendance`：考核员核实签到回执与可用有效课次，
+  未出席（如档案在册但没来上课的学员）始终为零。
+
+

@@ -79,3 +79,20 @@ body { margin: 0; background: #f6f8fb; color: #1f2937; }
 .analysis-chart { display: flex; align-items: flex-end; gap: 8px; height: 160px; padding: 12px 0; }
 .analysis-bar { flex: 1; border-radius: 4px 4px 0 0; background: var(--brand); min-width: 24px; position: relative; transition: height 0.4s; }
 .analysis-bar span { position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 10px; color: var(--muted); white-space: nowrap; }
+
+/* 批量学员签到 */
+.attendance-panel { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; }
+.attendance-panel .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.attendance-panel h4 { margin: 0; font-size: 15px; color: var(--brand); }
+.panel-actions, .sheet-actions { display: flex; gap: 10px; align-items: center; }
+.panel-empty { color: var(--muted); font-size: 13px; padding: 12px 0; }
+.sheet-card { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-top: 12px; background: #f8fafc; }
+.sheet-meta { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; margin-bottom: 8px; }
+.sheet-meta strong { color: #0f766e; }
+.receipt-table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
+.receipt-table th, .receipt-table td { border: 1px solid #e2e8f0; padding: 6px 8px; text-align: left; }
+.receipt-table th { background: #f1f5f9; font-weight: 600; }
+.attendance-modal { max-width: 760px; width: 100%; max-height: 82vh; overflow-y: auto; }
+.modal-tip { font-size: 12px; color: var(--muted); background: #f8fafc; border-radius: 6px; padding: 8px 10px; }
+.modal-result { font-size: 13px; color: #0f766e; }
+.cm-warn, .error-text { color: #b91c1c; }

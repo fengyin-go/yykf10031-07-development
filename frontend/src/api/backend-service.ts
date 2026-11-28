@@ -59,3 +59,113 @@ export async function loadOverview(): Promise<OverviewResult> {
   if (!response.ok) throw new Error('运营概览读取失败')
   return await response.json()
 }
+
+// ── 批量学员签到 ────────────────────────────────────────────────
+
+export type AttendanceEntry = {
+  student_id?: number
+  student_name: string
+  attended: boolean
+}
+
+export type AttendanceReceipt = {
+  receipt_no: string
+  student_id: number | null
+  student_name: string
+  attended: boolean
+  eligible: boolean
+  eligibility_note: string
+  status: string
+  lesson_count: number
+  message: string
+  recorded_at: string
+}
+
+export type AttendanceSheet = {
+  sheet_no: string
+  activity_id: number
+  activity_theme: string
+  teacher: string
+  client_token: string
+  submitted_at: string
+  receipts: AttendanceReceipt[]
+}
+
+export type AttendanceSubmitResult = {
+  ok: boolean
+  duplicated: boolean
+  message: string
+  sheet: AttendanceSheet
+}
+
+export type AttendanceListResult = {
+  activity_id: number
+  sheets: AttendanceSheet[]
+  total: number
+}
+
+export type AttendanceLedger = {
+  ok: boolean
+  student_id: number
+  student_name: string
+  有效课次: number
+  credited_activity_count: number
+  receipts: (AttendanceReceipt & {
+    sheet_no: string
+    activity_id: number
+    activity_theme: string
+  })[]
+}
+
+export async function submitBatchAttendance(
+  activityId: number,
+  entries: AttendanceEntry[],
+  clientToken?: string,
+): Promise<AttendanceSubmitResult> {
+  const response = await request(`/api/teaching_activity/${activityId}/attendance`, {
+    method: 'POST',
+    body: JSON.stringify({ entries, client_token: clientToken ?? null }),
+  })
+  if (!response.ok) throw new Error((await response.json()).detail ?? '签到单提交失败')
+  return await response.json()
+}
+
+export async function loadActivityAttendance(
+  activityId: number,
+): Promise<AttendanceListResult> {
+  const response = await request(`/api/teaching_activity/${activityId}/attendance`)
+  if (!response.ok) throw new Error('学员出席列表读取失败')
+  return await response.json()
+}
+
+export async function supplementAttendance(
+  sheetNo: string,
+  entries: AttendanceEntry[],
+): Promise<AttendanceSubmitResult> {
+  const response = await request(`/api/attendance/${sheetNo}/supplement`, {
+    method: 'POST',
+    body: JSON.stringify({ entries }),
+  })
+  if (!response.ok) throw new Error((await response.json()).detail ?? '签到补记失败')
+  return await response.json()
+}
+
+export async function loadStudentAttendance(
+  studentId: number,
+): Promise<AttendanceLedger> {
+  const response = await request(`/api/young_talent/${studentId}/attendance`)
+  if (!response.ok) throw new Error('学员签到台账读取失败')
+  return await response.json()
+}
+
+export async function confirmStudentTransfer(
+  studentId: number,
+  targetTeacher?: string,
+): Promise<{ ok: boolean; message: string }> {
+  const response = await request(`/api/young_talent/${studentId}/confirm-transfer`, {
+    method: 'POST',
+    body: JSON.stringify({ target_teacher: targetTeacher ?? null }),
+  })
+  if (!response.ok) throw new Error((await response.json()).detail ?? '转班确认失败')
+  return await response.json()
+}

@@ -48,6 +48,21 @@
       </ul>
     </div>
 
+    <!-- 传习活动：批量学员签到与出席列表 -->
+    <AttendancePanel
+      v-if="meta.key === 'teaching_activity' && attendanceActivity"
+      :key="String(attendanceActivity.id)"
+      :activity-id="Number(attendanceActivity.id)"
+      :activity-theme="String(attendanceActivity['活动主题'] ?? '')"
+      :teacher="String(attendanceActivity['主讲传承人'] ?? '')"
+    />
+
+    <!-- 青年培养：签到课次核实与转班确认 -->
+    <AttendanceLedgerPanel
+      v-if="meta.key === 'young_talent'"
+      @changed="reload"
+    />
+
     <table class="data-table">
       <thead>
         <tr>
@@ -70,6 +85,15 @@
               @click="runAction(action, row)"
             >
               {{ action }}
+            </button>
+            <button
+              v-if="meta.key === 'teaching_activity'"
+              class="link"
+              type="button"
+              :data-testid="`attendance-manage-${row.id}`"
+              @click="openAttendance(row)"
+            >
+              签到管理
             </button>
           </td>
         </tr>
@@ -114,6 +138,8 @@ import {
   moduleMeta,
   runAction as applyAction,
 } from '@/api/backend-service'
+import AttendancePanel from './AttendancePanel.vue'
+import AttendanceLedgerPanel from './AttendanceLedgerPanel.vue'
 import type { EntryRow } from '@/data/types'
 
 const props = defineProps<{ moduleKey: string }>()
@@ -126,6 +152,11 @@ const filterFields = meta.fields.slice(0, 3)
 const showCreate = ref(false)
 const creating = ref(false)
 const createValues = ref<Record<string, string>>({})
+const attendanceActivity = ref<EntryRow | null>(null)
+
+function openAttendance(row: EntryRow) {
+  attendanceActivity.value = row
+}
 const stats = computed(() => [
   { label: meta.metrics[0], value: total.value },
   { label: meta.metrics[1], value: rows.value.filter((row) => row.status === meta.statuses[1]).length },
@@ -186,6 +217,7 @@ watch(
   async (newKey: string) => {
     crossInheritorRows.value = []
     crossMediaRows.value = []
+    attendanceActivity.value = null
     if (newKey === 'evaluation') {
       try {
         const result = await listEntries('inheritor', {})
